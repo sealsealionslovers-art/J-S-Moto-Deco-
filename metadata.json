@@ -1,0 +1,8 @@
+{
+  "name": "JS Moto Deco",
+  "description": "JS Moto Deco — Khulna, Bangladesh motorcycle bike parts and accessories shop. Wholesale and retail genuine bike parts with Cash on Delivery nationwide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

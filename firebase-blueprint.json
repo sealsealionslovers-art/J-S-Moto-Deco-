@@ -1,0 +1,422 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Motorcycle part or accessory sold by JS Moto Deco",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "nameBn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "categorySlug": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "brandSlug": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "compatibleModels": {
+          "type": "array",
+          "description": "Up to 25 compatible motorcycle models"
+        },
+        "variants": {
+          "type": "array",
+          "description": "Up to 15 color/size/model variants"
+        },
+        "price": {
+          "type": "number"
+        },
+        "oldPrice": {
+          "type": "number"
+        },
+        "wholesalePrice": {
+          "type": "number"
+        },
+        "showWholesalePrice": {
+          "type": "boolean"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "descriptionBn": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "images": {
+          "type": "array",
+          "description": "1 to 5 product image URLs or compressed data URLs"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "bestSeller": {
+          "type": "boolean"
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "salesCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "sku",
+        "nameBn",
+        "nameEn",
+        "categorySlug",
+        "brandSlug",
+        "compatibleModels",
+        "variants",
+        "price",
+        "oldPrice",
+        "wholesalePrice",
+        "showWholesalePrice",
+        "stock",
+        "descriptionBn",
+        "images",
+        "featured",
+        "bestSeller",
+        "isSample",
+        "salesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Bike parts category",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "nameBn": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "iconName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "nameBn", "nameEn", "iconName", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Motorcycle manufacturer brand and supported bike models",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "models": {
+          "type": "array",
+          "description": "Up to 40 bike models for this brand"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "name", "models", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer Cash on Delivery order (contains PII, admin-read only)",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^JSM-[0-9A-Z\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^01[3-9][0-9]{8}$"
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "upazila": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered items (1 to 30)"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryCharge": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "bkash_advance", "nagad_advance"]
+        },
+        "trxId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "customerName",
+        "phone",
+        "district",
+        "upazila",
+        "address",
+        "note",
+        "items",
+        "subtotal",
+        "deliveryCharge",
+        "totalAmount",
+        "paymentMethod",
+        "trxId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Public-safe single-document order status lookup keyed by {orderNumber}_{phone}",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^JSM-[0-9A-Z\\-]+$"
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "bkash_advance", "nagad_advance"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "district",
+        "itemCount",
+        "totalAmount",
+        "paymentMethod",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Storefront configuration editable by admin",
+      "type": "object",
+      "properties": {
+        "deliveryInsideKhulna": { "type": "number" },
+        "deliveryOutsideKhulna": { "type": "number" },
+        "advanceDeliveryEnabled": { "type": "boolean" },
+        "bkashNumber": { "type": "string", "maxLength": 60 },
+        "nagadNumber": { "type": "string", "maxLength": 60 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "phoneNumber": { "type": "string", "maxLength": 25 },
+        "facebookUrl": { "type": "string", "maxLength": 200 },
+        "shopAddressBn": { "type": "string", "maxLength": 300 },
+        "openingHoursBn": { "type": "string", "maxLength": 200 },
+        "wholesaleMinQty": { "type": "integer" },
+        "wholesaleMinAmount": { "type": "number" },
+        "heroBannerTitleBn": { "type": "string", "maxLength": 200 },
+        "heroBannerSubtitleBn": { "type": "string", "maxLength": 300 },
+        "fbPixelId": { "type": "string", "maxLength": 60 },
+        "gaMeasurementId": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "deliveryInsideKhulna",
+        "deliveryOutsideKhulna",
+        "advanceDeliveryEnabled",
+        "bkashNumber",
+        "nagadNumber",
+        "whatsappNumber",
+        "phoneNumber",
+        "facebookUrl",
+        "shopAddressBn",
+        "openingHoursBn",
+        "wholesaleMinQty",
+        "wholesaleMinAmount",
+        "heroBannerTitleBn",
+        "heroBannerSubtitleBn",
+        "fbPixelId",
+        "gaMeasurementId",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review displayed on storefront",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "maxLength": 100 },
+        "bikeModel": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "integer" },
+        "commentBn": { "type": "string", "maxLength": 600 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "bikeModel", "rating", "commentBn", "isSample", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store admin record",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalog products with Bangla/English names, pricing, stock, and compatibility"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront product categories"
+    },
+    "/brands/{brandId}": {
+      "schema": { "$ref": "#/entities/Brand" },
+      "description": "Motorcycle brands and compatible model lists"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders (PII isolated to admins)"
+    },
+    "/orderTracking/{trackingId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Public-safe single-doc order status lookup keyed by {orderNumber}_{phone}"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront settings (delivery, payment, contact, SEO)"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer testimonials and sample reviews"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Store admin RBAC registry"
+    }
+  }
+}

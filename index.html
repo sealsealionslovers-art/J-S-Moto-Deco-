@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      window.addEventListener(
+        'error',
+        function (event) {
+          if (
+            event &&
+            typeof event.filename === 'string' &&
+            (event.filename.indexOf('chrome-extension://') === 0 ||
+              event.filename.indexOf('moz-extension://') === 0)
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    </script>
+    <title>JS Moto Deco – সকল ধরনের বাইক পার্টস ও অ্যাক্সেসরিজ | Khulna, Bangladesh</title>
+    <meta
+      name="description"
+      content="JS Moto Deco খুলনা, বাংলাদেশ — পাইকারি ও খুচরা দামে সকল ধরনের বাইক পার্টস, LED হেডলাইট, হর্ন, মিটার, চেইন-স্প্রকেট ও হেলমেট। সারাদেশে ক্যাশ অন ডেলিভারি।"
+    />
+    <meta
+      name="keywords"
+      content="bike parts Bangladesh, বাইক পার্টস, LED headlight, motorcycle accessories Khulna, JS Moto Deco, wholesale bike parts BD"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JS Moto Deco" />
+    <meta property="og:title" content="JS Moto Deco – সকল ধরনের বাইক পার্টস ও অ্যাক্সেসরিজ" />
+    <meta
+      property="og:description"
+      content="খুলনা থেকে সারাদেশে পাইকারি ও খুচরা দামে অরিজিনাল মোটরসাইকেল পার্টস ও অ্যাক্সেসরিজ। ক্যাশ অন ডেলিভারি সুবিধা।"
+    />
+    <meta property="og:image" content="/assets/aistudio/image_d5464996.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JS Moto Deco – Motorcycle Parts & Accessories Bangladesh" />
+    <meta
+      name="twitter:description"
+      content="Wholesale & retail bike parts in Khulna with Cash on Delivery all over Bangladesh."
+    />
+    <meta name="twitter:image" content="/assets/aistudio/image_d5464996.png" />
+    <link rel="icon" type="image/jpeg" href="/assets/aistudio/image_d5464996.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "AutoPartsStore",
+        "name": "JS Moto Deco",
+        "description": "Wholesale and retail motorcycle spare parts and accessories in Khulna, Bangladesh with nationwide Cash on Delivery.",
+        "telephone": "+8801840955009",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Khulna",
+          "addressCountry": "BD"
+        },
+        "sameAs": [
+          "https://facebook.com/jsmotodeco"
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-[#070B14] text-slate-100 antialiased selection:bg-[#D4AF37]/30 selection:text-[#FDE68A]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
