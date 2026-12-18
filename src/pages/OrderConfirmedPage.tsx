@@ -28,7 +28,15 @@ interface OrderConfirmedPageProps {
 
 export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPageProps) {
   const { settings, showToast } = useStore();
-  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(`order_receipt_${orderNumber}`);
+      return raw ? (JSON.parse(raw) as ReceiptData) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [autoRedirecting, setAutoRedirecting] = useState(false);
 
   useEffect(() => {
     try {
@@ -48,6 +56,29 @@ export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPa
         receipt.trxId ? `\nTrxID: ${receipt.trxId}` : ''
       }${receipt.note ? `\nনোট: ${receipt.note}` : ''}`
     : `আসসালামু আলাইকুম JS Moto Deco! আমি অর্ডার #${orderNumber} কনফার্ম করেছি।`;
+
+  const waUrl = buildWhatsappUrl(settings.whatsappNumber, ownerWhatsappText);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    try {
+      const shouldAutoLaunch = sessionStorage.getItem(`auto_wa_${orderNumber}`) === '1';
+      if (shouldAutoLaunch) {
+        sessionStorage.removeItem(`auto_wa_${orderNumber}`);
+        if (window.self === window.top) {
+          setAutoRedirecting(true);
+          timer = window.setTimeout(() => {
+            window.location.assign(waUrl);
+          }, 700);
+        }
+      }
+    } catch {
+      // Ignore storage/frame restrictions
+    }
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [orderNumber, waUrl]);
 
   const copySummary = () => {
     navigator.clipboard?.writeText(ownerWhatsappText);
@@ -73,15 +104,17 @@ export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPa
         {/* Instant Owner Notification Box */}
         <div className="bg-[#0F1B14] border border-emerald-700/60 rounded-xl p-4 sm:p-5 space-y-3 no-print">
           <div className="text-sm font-semibold text-emerald-300">
-            দ্রুত কনফার্মেশনের জন্য দোকান মালিককে WhatsApp-এ অর্ডারটি পাঠান:
+            {autoRedirecting
+              ? 'WhatsApp খোলা হচ্ছে — মেসেজটি সেন্ড (Send) করুন:'
+              : 'দ্রুত কনফার্মেশনের জন্য দোকান মালিককে WhatsApp-এ অর্ডারটি পাঠান:'}
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            নিচের বাটনে ক্লিক করলে আপনার অর্ডারের সব তথ্য সরাসরি JS Moto Deco-এর WhatsApp (
-            <span className="font-mono-num">{formatPhoneDisplay(settings.whatsappNumber)}</span>)-এ চলে যাবে।
+            আপনার অর্ডারের সব তথ্য JS Moto Deco-এর WhatsApp (
+            <span className="font-mono-num">{formatPhoneDisplay(settings.whatsappNumber)}</span>)-এ পাঠাতে নিচের বাটনে ক্লিক করে Send চাপুন।
           </p>
           <div className="flex flex-wrap gap-3">
             <a
-              href={buildWhatsappUrl(settings.whatsappNumber, ownerWhatsappText)}
+              href={waUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm transition-colors"

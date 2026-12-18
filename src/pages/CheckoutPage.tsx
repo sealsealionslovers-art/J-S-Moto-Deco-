@@ -223,6 +223,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
         trxId: chosenPayment === 'cod' ? '' : trxId.trim(),
       };
       sessionStorage.setItem(`order_receipt_${orderNumber}`, JSON.stringify(receiptPayload));
+      sessionStorage.setItem(`auto_wa_${orderNumber}`, '1');
 
       clearCart();
       await refreshStoreData();
@@ -501,15 +502,20 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full h-12 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            {submitting
-              ? 'অর্ডার প্রসেস হচ্ছে...'
-              : `অর্ডার কনফার্ম করুন (${formatTaka(grandTotal)})`}
-          </button>
+          <div className="space-y-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-12 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {submitting
+                ? 'অর্ডার প্রসেস হচ্ছে...'
+                : `অর্ডার কনফার্ম করুন (${formatTaka(grandTotal)})`}
+            </button>
+            <p className="text-[11px] text-slate-400 text-center">
+              অর্ডার কনফার্ম করার সাথে সাথে আপনার অর্ডার নম্বর তৈরি হবে এবং WhatsApp মেসেজ পাঠানোর অপশন চালু হবে।
+            </p>
+          </div>
         </form>
 
         {/* Right: Order Summary */}
