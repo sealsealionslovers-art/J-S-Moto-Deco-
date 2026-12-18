@@ -27,6 +27,14 @@ export function ShopPage({ queryString, onNavigate }: ShopPageProps) {
     if (params.get('q')) setSearchTerm(params.get('q') || '');
   }, [params]);
 
+  const nonEmptyCategories = useMemo(
+    () =>
+      categories.filter(
+        (c) => c.active && products.some((p) => p.categorySlug === c.slug)
+      ),
+    [categories, products]
+  );
+
   const brandModels = useMemo(() => {
     const b = brands.find((item) => item.slug === selectedBrand);
     return b ? b.models : [];
@@ -111,11 +119,12 @@ export function ShopPage({ queryString, onNavigate }: ShopPageProps) {
             সকল বাইক পার্টস ও অ্যাক্সেসরিজ
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            মোট <span className="font-mono-num text-[#FDE68A]">{filteredProducts.length}</span>টি প্রোডাক্ট পাওয়া গেছে
+            মোট <span className="font-mono-num text-[#FDE68A]">{filteredProducts.length} টি</span> প্রোডাক্ট পাওয়া গেছে
           </p>
         </div>
         {(searchTerm || selectedCategory || selectedBrand || selectedModel || maxPrice || inStockOnly) && (
           <button
+            type="button"
             onClick={resetFilters}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-[#FDE68A] self-start sm:self-auto"
           >
@@ -147,7 +156,7 @@ export function ShopPage({ queryString, onNavigate }: ShopPageProps) {
               className="w-full h-11 px-3 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-[#D4AF37]"
             >
               <option value="">সব ক্যাটাগরি</option>
-              {categories.filter((c) => c.active).map((c) => (
+              {nonEmptyCategories.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.nameBn} ({c.nameEn})
                 </option>
@@ -212,10 +221,10 @@ export function ShopPage({ queryString, onNavigate }: ShopPageProps) {
               className="h-9 px-3 rounded-lg bg-[#070B14] border border-slate-700 text-xs text-slate-100"
             >
               <option value="">সর্বোচ্চ দাম (যেকোনো)</option>
-              <option value="500">৳৫০০ এর মধ্যে</option>
-              <option value="1000">৳১,০০০ এর মধ্যে</option>
-              <option value="2000">৳২,০০০ এর মধ্যে</option>
-              <option value="3500">৳৩,৫০০ এর মধ্যে</option>
+              <option value="500">৳ ৫০০ এর মধ্যে</option>
+              <option value="1000">৳ ১,০০০ এর মধ্যে</option>
+              <option value="2000">৳ ২,০০০ এর মধ্যে</option>
+              <option value="3500">৳ ৩,৫০০ এর মধ্যে</option>
             </select>
           </div>
 
@@ -238,6 +247,7 @@ export function ShopPage({ queryString, onNavigate }: ShopPageProps) {
             আপনার ফিল্টার অনুযায়ী কোনো প্রোডাক্ট পাওয়া যায়নি।
           </p>
           <button
+            type="button"
             onClick={resetFilters}
             className="px-5 py-2.5 rounded-lg bg-[#D4AF37] text-[#070B14] font-semibold text-sm hover:bg-[#E5C158] transition-colors"
           >

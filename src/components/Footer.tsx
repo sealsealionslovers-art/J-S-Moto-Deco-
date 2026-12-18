@@ -1,6 +1,8 @@
-import { Facebook, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { Facebook, Mail, MapPin, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
+import { formatPhoneDisplay, toTelHref } from '../utils/formatters';
+import { handleSpaNavClick } from '../utils/seo';
 import { SafeImage } from './SafeImage';
 
 interface FooterProps {
@@ -9,6 +11,8 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const { settings } = useStore();
+  const displayPhone = formatPhoneDisplay(settings.phoneNumber);
+  const telHref = toTelHref(settings.phoneNumber);
 
   return (
     <footer className="bg-[#05080F] border-t border-slate-800/80 text-slate-300 no-print">
@@ -34,29 +38,49 @@ export function Footer({ onNavigate }: FooterProps) {
           <h3 className="text-sm font-semibold text-white mb-4">দোকান ও ক্যাটালগ</h3>
           <ul className="space-y-2.5 text-sm text-slate-400">
             <li>
-              <button onClick={() => onNavigate('/shop')} className="hover:text-[#FDE68A] transition-colors">
-                সকল পার্টস (Shop)
-              </button>
+              <a
+                href="/shop"
+                onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
+                সব পার্টস (Shop)
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/categories')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/categories"
+                onClick={(e) => handleSpaNavClick(e, '/categories', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 ক্যাটাগরি সমূহ
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/brands')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/brands"
+                onClick={(e) => handleSpaNavClick(e, '/brands', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 বাইক ব্র্যান্ড ও মডেল ফাইন্ডার
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/wholesale')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/wholesale"
+                onClick={(e) => handleSpaNavClick(e, '/wholesale', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 পাইকারি অর্ডার (Wholesale)
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/track-order')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/track-order"
+                onClick={(e) => handleSpaNavClick(e, '/track-order', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 অর্ডার ট্র্যাক করুন
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -65,29 +89,58 @@ export function Footer({ onNavigate }: FooterProps) {
           <h3 className="text-sm font-semibold text-white mb-4">নীতিমালা ও তথ্য</h3>
           <ul className="space-y-2.5 text-sm text-slate-400">
             <li>
-              <button onClick={() => onNavigate('/about')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/about"
+                onClick={(e) => handleSpaNavClick(e, '/about', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 আমাদের সম্পর্কে (About Us)
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/delivery-return')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/contact"
+                onClick={(e) => handleSpaNavClick(e, '/contact', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
+                যোগাযোগ ও ঠিকানা (Contact)
+              </a>
+            </li>
+            <li>
+              <a
+                href="/delivery-return"
+                onClick={(e) => handleSpaNavClick(e, '/delivery-return', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 ডেলিভারি ও রিটার্ন নীতিমালা
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/faq')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/faq"
+                onClick={(e) => handleSpaNavClick(e, '/faq', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 সাধারণ জিজ্ঞাসা (FAQ)
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/privacy')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/privacy"
+                onClick={(e) => handleSpaNavClick(e, '/privacy', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 প্রাইভেসি পলিসি
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate('/terms')} className="hover:text-[#FDE68A] transition-colors">
+              <a
+                href="/terms"
+                onClick={(e) => handleSpaNavClick(e, '/terms', onNavigate)}
+                className="hover:text-[#FDE68A] transition-colors inline-block"
+              >
                 শর্তাবলী (Terms)
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -100,10 +153,21 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
           <div className="flex items-center gap-2.5 text-slate-400">
             <Phone className="w-4 h-4 text-[#D4AF37] shrink-0" />
-            <a href={`tel:${settings.phoneNumber}`} className="font-mono-num hover:text-white">
-              {settings.phoneNumber}
+            <a href={telHref} className="font-mono-num hover:text-white">
+              {displayPhone}
             </a>
           </div>
+          {settings.contactEmail && (
+            <div className="flex items-center gap-2.5 text-slate-400">
+              <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="hover:text-white break-all"
+              >
+                {settings.contactEmail}
+              </a>
+            </div>
+          )}
           <div className="flex items-center gap-2.5 text-slate-400">
             <Facebook className="w-4 h-4 text-[#D4AF37] shrink-0" />
             <a
@@ -115,19 +179,10 @@ export function Footer({ onNavigate }: FooterProps) {
               facebook.com/jsmotodeco
             </a>
           </div>
-          <div className="pt-2">
-            <button
-              onClick={() => onNavigate('/admin')}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#FDE68A] transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>অ্যাডমিন প্যানেল লগইন</span>
-            </button>
-          </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-900 py-5 px-4 sm:px-6 text-center text-xs text-slate-500">
+      <div className="border-t border-slate-900 pt-5 pb-20 sm:pb-6 px-4 sm:px-6 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} JS Moto Deco · Khulna, Bangladesh · Cash on Delivery All Over Bangladesh
       </div>
     </footer>

@@ -113,7 +113,7 @@ export function TrackOrderPage() {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xs text-slate-400">মোট বিল ({tracking.itemCount}টি আইটেম)</div>
+              <div className="text-xs text-slate-400">মোট বিল ({tracking.itemCount} টি আইটেম)</div>
               <div className="text-xl font-bold font-mono-num text-white">
                 {formatTaka(tracking.totalAmount)}
               </div>

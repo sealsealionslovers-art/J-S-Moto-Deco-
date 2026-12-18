@@ -1,5 +1,6 @@
 import { BikeFinder } from '../components/BikeFinder';
 import { useStore } from '../context/StoreContext';
+import { handleSpaNavClick } from '../utils/seo';
 
 interface BrandsPageProps {
   onNavigate: (path: string) => void;
@@ -23,35 +24,41 @@ export function BrandsPage({ onNavigate }: BrandsPageProps) {
       <BikeFinder onNavigate={onNavigate} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {activeBrands.map((brand) => (
-          <div
-            key={brand.slug}
-            className="bg-[#0C1322] border border-slate-800 rounded-xl p-5 space-y-4"
-          >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="font-display text-xl font-bold text-white">{brand.name}</h2>
-              <button
-                onClick={() => onNavigate(`/shop?brand=${brand.slug}`)}
-                className="text-xs font-semibold text-[#FDE68A] hover:underline"
-              >
-                সব {brand.name} পার্টস →
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {brand.models.map((model) => (
-                <button
-                  key={model}
-                  onClick={() =>
-                    onNavigate(`/shop?brand=${brand.slug}&model=${encodeURIComponent(model)}`)
-                  }
-                  className="px-3 py-1.5 rounded-lg bg-[#070B14] border border-slate-800 hover:border-[#D4AF37]/50 text-xs text-slate-200 hover:text-[#FDE68A] transition-colors cursor-pointer"
+        {activeBrands.map((brand) => {
+          const brandUrl = `/shop?brand=${brand.slug}`;
+          return (
+            <div
+              key={brand.slug}
+              className="bg-[#0C1322] border border-slate-800 rounded-xl p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 className="font-display text-xl font-bold text-white">{brand.name}</h2>
+                <a
+                  href={brandUrl}
+                  onClick={(e) => handleSpaNavClick(e, brandUrl, onNavigate)}
+                  className="text-xs font-semibold text-[#FDE68A] hover:underline"
                 >
-                  {model}
-                </button>
-              ))}
+                  সব {brand.name} পার্টস →
+                </a>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {brand.models.map((model) => {
+                  const modelUrl = `/shop?brand=${brand.slug}&model=${encodeURIComponent(model)}`;
+                  return (
+                    <a
+                      key={model}
+                      href={modelUrl}
+                      onClick={(e) => handleSpaNavClick(e, modelUrl, onNavigate)}
+                      className="px-3 py-1.5 rounded-lg bg-[#070B14] border border-slate-800 hover:border-[#D4AF37]/50 text-xs text-slate-200 hover:text-[#FDE68A] transition-colors"
+                    >
+                      {model}
+                    </a>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

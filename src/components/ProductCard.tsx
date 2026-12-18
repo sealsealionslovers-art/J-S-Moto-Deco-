@@ -2,6 +2,7 @@ import { ShoppingCart } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Product } from '../types/store';
 import { formatTaka } from '../utils/formatters';
+import { handleSpaNavClick } from '../utils/seo';
 import { SafeImage } from './SafeImage';
 
 interface ProductCardProps {
@@ -18,13 +19,14 @@ export function ProductCard({ product, onNavigate }: ProductCardProps) {
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
   const outOfStock = product.stock <= 0;
+  const productUrl = `/product/${product.slug}`;
 
   return (
     <article className="group bg-[#0E1525] border border-slate-800/90 rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#D4AF37]/40">
-      <button
-        type="button"
-        onClick={() => onNavigate(`/product/${product.slug}`)}
-        className="relative aspect-[4/3] w-full bg-[#090D16] overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+      <a
+        href={productUrl}
+        onClick={(e) => handleSpaNavClick(e, productUrl, onNavigate)}
+        className="relative aspect-[4/3] w-full bg-[#090D16] overflow-hidden block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
       >
         <SafeImage
           src={product.images[0]}
@@ -41,7 +43,7 @@ export function ProductCard({ product, onNavigate }: ProductCardProps) {
             -{discountPct}%
           </span>
         ) : null}
-      </button>
+      </a>
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1.5">
@@ -49,24 +51,18 @@ export function ProductCard({ product, onNavigate }: ProductCardProps) {
             <span>{category?.nameBn || product.categorySlug}</span>
             <span aria-hidden="true">·</span>
             <span>{brand?.name || 'Universal'}</span>
-            {product.isSample && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-slate-500">নমুনা</span>
-              </>
-            )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate(`/product/${product.slug}`)}
+          <a
+            href={productUrl}
+            onClick={(e) => handleSpaNavClick(e, productUrl, onNavigate)}
             className="text-left block w-full"
           >
             <h3 className="text-base font-semibold text-slate-100 group-hover:text-[#FDE68A] transition-colors line-clamp-1">
               {product.nameBn}
             </h3>
             <p className="text-xs text-slate-400 line-clamp-1">{product.nameEn}</p>
-          </button>
+          </a>
         </div>
 
         <div className="pt-2 border-t border-slate-800/70 flex items-center justify-between gap-2">

@@ -156,7 +156,7 @@ service cloud.firestore {
         'heroBannerTitleBn', 'heroBannerSubtitleBn', 'fbPixelId', 'gaMeasurementId', 'updatedAt'
       ]) && data.keys().hasOnly([
         'deliveryInsideKhulna', 'deliveryOutsideKhulna', 'advanceDeliveryEnabled',
-        'bkashNumber', 'nagadNumber', 'whatsappNumber', 'phoneNumber', 'facebookUrl',
+        'bkashNumber', 'nagadNumber', 'whatsappNumber', 'phoneNumber', 'contactEmail', 'facebookUrl',
         'shopAddressBn', 'openingHoursBn', 'wholesaleMinQty', 'wholesaleMinAmount',
         'heroBannerTitleBn', 'heroBannerSubtitleBn', 'fbPixelId', 'gaMeasurementId', 'updatedAt'
       ])
@@ -167,6 +167,7 @@ service cloud.firestore {
       && data.nagadNumber is string && data.nagadNumber.size() <= 60
       && data.whatsappNumber is string && data.whatsappNumber.size() <= 25
       && data.phoneNumber is string && data.phoneNumber.size() <= 25
+      && (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120))
       && data.facebookUrl is string && data.facebookUrl.size() <= 200
       && data.shopAddressBn is string && data.shopAddressBn.size() <= 300
       && data.openingHoursBn is string && data.openingHoursBn.size() <= 200

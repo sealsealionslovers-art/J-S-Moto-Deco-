@@ -1,5 +1,5 @@
 export function formatTaka(amount: number): string {
-  return `৳${Math.round(amount).toLocaleString('en-US')}`;
+  return `৳ ${Math.round(amount).toLocaleString('en-US')}`;
 }
 
 export function normalizeBdPhone(raw: string): string {
@@ -8,6 +8,22 @@ export function normalizeBdPhone(raw: string): string {
     return digits.slice(2);
   }
   return digits;
+}
+
+export function formatPhoneDisplay(phone?: string): string {
+  const normalized = normalizeBdPhone(phone || '');
+  if (/^01[3-9][0-9]{8}$/.test(normalized)) {
+    return `${normalized.slice(0, 5)}-${normalized.slice(5)}`;
+  }
+  return phone?.trim() || '01840-955009';
+}
+
+export function toTelHref(phone?: string): string {
+  const normalized = normalizeBdPhone(phone || '');
+  if (/^01[3-9][0-9]{8}$/.test(normalized)) {
+    return `tel:+88${normalized}`;
+  }
+  return 'tel:+8801840955009';
 }
 
 export function isValidBdPhone(phone: string): boolean {
@@ -25,6 +41,13 @@ export function toWhatsappIntl(phone: string): string {
 export function buildWhatsappUrl(whatsappNumber: string, message: string): string {
   const intl = toWhatsappIntl(whatsappNumber);
   return `https://wa.me/${intl}?text=${encodeURIComponent(message)}`;
+}
+
+export function isConfiguredPaymentNumber(val?: string): boolean {
+  const trimmed = (val || '').trim();
+  if (trimmed.length < 5) return false;
+  if (trimmed.includes('অ্যাডমিন') || trimmed.includes('সেট করুন')) return false;
+  return true;
 }
 
 export function slugify(text: string): string {

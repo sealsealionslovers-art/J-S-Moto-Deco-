@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Copy, MessageCircle, Printer, Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { OrderItem, PaymentMethod } from '../types/store';
-import { buildWhatsappUrl, formatTaka } from '../utils/formatters';
+import { buildWhatsappUrl, formatPhoneDisplay, formatTaka } from '../utils/formatters';
+import { handleSpaNavClick } from '../utils/seo';
 
 interface ReceiptData {
   orderNumber: string;
@@ -74,8 +75,9 @@ export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPa
           <div className="text-sm font-semibold text-emerald-300">
             দ্রুত কনফার্মেশনের জন্য দোকান মালিককে WhatsApp-এ অর্ডারটি পাঠান:
           </div>
-          <p className="text-xs text-slate-300">
-            নিচের বাটনে ক্লিক করলে আপনার অর্ডারের সব তথ্য সরাসরি JS Moto Deco-এর WhatsApp ({settings.whatsappNumber})-এ চলে যাবে।
+          <p className="text-xs text-slate-300 leading-relaxed">
+            নিচের বাটনে ক্লিক করলে আপনার অর্ডারের সব তথ্য সরাসরি JS Moto Deco-এর WhatsApp (
+            <span className="font-mono-num">{formatPhoneDisplay(settings.whatsappNumber)}</span>)-এ চলে যাবে।
           </p>
           <div className="flex flex-wrap gap-3">
             <a
@@ -139,14 +141,16 @@ export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPa
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800 no-print">
           <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => onNavigate('/track-order')}
+            <a
+              href="/track-order"
+              onClick={(e) => handleSpaNavClick(e, '/track-order', onNavigate)}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium"
             >
               <Search className="w-4 h-4 text-[#D4AF37]" />
               <span>অর্ডার ট্র্যাক করুন</span>
-            </button>
+            </a>
             <button
+              type="button"
               onClick={() => window.print()}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 text-sm"
             >
@@ -154,12 +158,13 @@ export function OrderConfirmedPage({ orderNumber, onNavigate }: OrderConfirmedPa
               <span>রসিদ প্রিন্ট</span>
             </button>
           </div>
-          <button
-            onClick={() => onNavigate('/shop')}
+          <a
+            href="/shop"
+            onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
             className="text-sm text-[#FDE68A] hover:underline"
           >
             আরও শপিং করুন →
-          </button>
+          </a>
         </div>
       </div>
     </div>

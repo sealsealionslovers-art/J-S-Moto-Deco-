@@ -328,6 +328,7 @@
         "nagadNumber": { "type": "string", "maxLength": 60 },
         "whatsappNumber": { "type": "string", "maxLength": 25 },
         "phoneNumber": { "type": "string", "maxLength": 25 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
         "facebookUrl": { "type": "string", "maxLength": 200 },
         "shopAddressBn": { "type": "string", "maxLength": 300 },
         "openingHoursBn": { "type": "string", "maxLength": 200 },

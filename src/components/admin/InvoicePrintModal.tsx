@@ -1,6 +1,6 @@
 import { Printer, X } from 'lucide-react';
 import { Order, StoreSettings } from '../../types/store';
-import { formatTaka, formatTimestamp } from '../../utils/formatters';
+import { formatPhoneDisplay, formatTaka, formatTimestamp } from '../../utils/formatters';
 
 interface InvoicePrintModalProps {
   order: Order;
@@ -36,7 +36,10 @@ export function InvoicePrintModal({ order, settings, onClose }: InvoicePrintModa
             <div>
               <h1 className="text-2xl font-bold text-slate-950">JS Moto Deco</h1>
               <p className="text-xs text-slate-600 mt-1">{settings.shopAddressBn}</p>
-              <p className="text-xs text-slate-600 font-mono-num">Phone: {settings.phoneNumber}</p>
+              <p className="text-xs text-slate-600 font-mono-num">
+                Phone: {formatPhoneDisplay(settings.phoneNumber)}
+                {settings.contactEmail ? ` · ${settings.contactEmail}` : ''}
+              </p>
             </div>
             <div className="text-right">
               <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold">

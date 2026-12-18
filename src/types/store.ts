@@ -100,6 +100,7 @@ export interface StoreSettings {
   nagadNumber: string;
   whatsappNumber: string;
   phoneNumber: string;
+  contactEmail: string;
   facebookUrl: string;
   shopAddressBn: string;
   openingHoursBn: string;

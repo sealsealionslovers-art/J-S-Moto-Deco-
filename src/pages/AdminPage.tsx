@@ -208,6 +208,7 @@ export function AdminPage() {
     try {
       await setDoc(doc(db, 'settings', 'storefront'), {
         ...settingsForm,
+        contactEmail: (settingsForm.contactEmail || '').trim(),
         deliveryInsideKhulna: Number(settingsForm.deliveryInsideKhulna) || 60,
         deliveryOutsideKhulna: Number(settingsForm.deliveryOutsideKhulna) || 120,
         wholesaleMinQty: Math.max(1, Math.floor(Number(settingsForm.wholesaleMinQty) || 10)),
@@ -1017,7 +1018,7 @@ export function AdminPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-1">
               <label className="text-xs text-slate-300">WhatsApp নম্বর</label>
               <input
@@ -1034,6 +1035,16 @@ export function AdminPage() {
                 value={settingsForm.phoneNumber}
                 onChange={(e) => setSettingsForm({ ...settingsForm, phoneNumber: e.target.value })}
                 className="w-full h-11 px-3 rounded-lg bg-[#070B14] border border-slate-700 text-sm font-mono-num text-white"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-slate-300">দোকানের ইমেইল (Contact Email)</label>
+              <input
+                type="email"
+                value={settingsForm.contactEmail || ''}
+                onChange={(e) => setSettingsForm({ ...settingsForm, contactEmail: e.target.value })}
+                placeholder="shop@example.com"
+                className="w-full h-11 px-3 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white"
               />
             </div>
             <div className="space-y-1">

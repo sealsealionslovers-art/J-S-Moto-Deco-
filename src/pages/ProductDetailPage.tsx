@@ -14,6 +14,7 @@ import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsappUrl, formatTaka } from '../utils/formatters';
+import { handleSpaNavClick, updatePageSeo } from '../utils/seo';
 
 interface ProductDetailPageProps {
   slug: string;
@@ -37,36 +38,65 @@ export function ProductDetailPage({
   const [qty, setQty] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
 
+  const category = product
+    ? categories.find((c) => c.slug === product.categorySlug)
+    : undefined;
+  const brand = product
+    ? brands.find((b) => b.slug === product.brandSlug)
+    : undefined;
+
   useEffect(() => {
     setActiveImageIdx(0);
     setQty(1);
     if (product) {
       setSelectedVariant(product.variants[0] || 'Standard');
-      document.title = `${product.nameEn} (${product.nameBn}) – JS Moto Deco`;
+      const productPath = `/product/${product.slug}`;
+      updatePageSeo({
+        title: `${product.nameEn} (${product.nameBn}) – JS Moto Deco`,
+        description: `${product.nameBn} (${product.nameEn}) — দাম ${formatTaka(product.price)}। ${product.descriptionBn.slice(0, 140)} খুলনা ও সারাদেশে ক্যাশ অন ডেলিভারি।`,
+        path: productPath,
+        image: product.images[0],
+        type: 'product',
+        productSchema: {
+          name: `${product.nameEn} – ${product.nameBn}`,
+          sku: product.sku,
+          description: product.descriptionBn,
+          image: product.images[0],
+          price: product.price,
+          inStock: product.stock > 0,
+          url: `https://jsmotodeco.vercel.app${productPath}`,
+          brandName: brand?.name || 'JS Moto Deco',
+        },
+      });
       onSetWhatsappContext(
         `আসসালামু আলাইকুম JS Moto Deco! আমি "${product.nameBn} / ${product.nameEn}" (SKU: ${product.sku}, দাম: ${formatTaka(product.price)}) অর্ডার করতে চাই।`
       );
+    } else {
+      updatePageSeo({
+        title: 'প্রোডাক্ট পাওয়া যায়নি – JS Moto Deco',
+        description: 'অনুসন্ধানকৃত বাইক পার্টসটি পাওয়া যায়নি। JS Moto Deco-এর সব পার্টস ও অ্যাক্সেসরিজ দেখুন।',
+        path: `/product/${slug}`,
+      });
     }
     return () => onSetWhatsappContext(undefined);
-  }, [product, onSetWhatsappContext]);
+  }, [product, brand?.name, slug, onSetWhatsappContext]);
 
   if (!product) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="text-2xl font-bold text-white">প্রোডাক্টটি পাওয়া যায়নি</h1>
         <p className="text-sm text-slate-400">সম্ভবত লিংকটি পরিবর্তন হয়েছে বা প্রোডাক্টটি সরানো হয়েছে।</p>
-        <button
-          onClick={() => onNavigate('/shop')}
-          className="px-5 py-2.5 rounded-lg bg-[#D4AF37] text-[#070B14] font-semibold text-sm"
+        <a
+          href="/shop"
+          onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
+          className="inline-block px-5 py-2.5 rounded-lg bg-[#D4AF37] text-[#070B14] font-semibold text-sm"
         >
           সব পার্টস দেখুন
-        </button>
+        </a>
       </div>
     );
   }
 
-  const category = categories.find((c) => c.slug === product.categorySlug);
-  const brand = brands.find((b) => b.slug === product.brandSlug);
   const outOfStock = product.stock <= 0;
   const hasDiscount = product.oldPrice > product.price;
   const discountPct = hasDiscount
@@ -79,7 +109,7 @@ export function ProductDetailPage({
 
   const whatsappDirectUrl = buildWhatsappUrl(
     settings.whatsappNumber,
-    `আসসালামু আলাইকুম JS Moto Deco!\nআমি নিচের প্রোডাক্টটি অর্ডার করতে চাই:\n• নাম: ${product.nameBn} (${product.nameEn})\n• কোড/SKU: ${product.sku}\n• ভ্যারিয়েন্ট: ${selectedVariant}\n• পরিমাণ: ${qty}টি\n• দাম: ${formatTaka(product.price * qty)}`
+    `আসসালামু আলাইকুম JS Moto Deco!\nআমি নিচের প্রোডাক্টটি অর্ডার করতে চাই:\n• নাম: ${product.nameBn} (${product.nameEn})\n• কোড/SKU: ${product.sku}\n• ভ্যারিয়েন্ট: ${selectedVariant}\n• পরিমাণ: ${qty} টি\n• দাম: ${formatTaka(product.price * qty)}`
   );
 
   const whatsappWholesaleUrl = buildWhatsappUrl(
@@ -94,13 +124,14 @@ export function ProductDetailPage({
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-14">
-      <button
-        onClick={() => onNavigate('/shop')}
+      <a
+        href="/shop"
+        onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
         className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#FDE68A] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>সব পার্টসে ফিরে যান</span>
-      </button>
+      </a>
 
       {/* Main Contiguous PDP Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -125,7 +156,7 @@ export function ProductDetailPage({
           </div>
 
           {product.images.length > 1 && (
-            <div className="flex items-center gap-3 overflow-x-auto pb-1">
+            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
               {product.images.map((img, idx) => (
                 <button
                   key={idx}
@@ -189,7 +220,7 @@ export function ProductDetailPage({
               ) : (
                 <span className="text-emerald-400 inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>স্টকে আছে ({product.stock}টি)</span>
+                  <span>স্টকে আছে ({product.stock} টি)</span>
                 </span>
               )}
             </div>
@@ -326,11 +357,10 @@ export function ProductDetailPage({
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs text-slate-400 pt-1">
-              <Truck className="w-4 h-4 text-[#D4AF37] shrink-0" />
+            <div className="flex items-start sm:items-center gap-2.5 text-xs text-slate-400 pt-1">
+              <Truck className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5 sm:mt-0" />
               <span>
-                খুলনা শহরে ডেলিভারি {formatTaka(settings.deliveryInsideKhulna)} · সারাদেশে{' '}
-                {formatTaka(settings.deliveryOutsideKhulna)} (ক্যাশ অন ডেলিভারি)
+                খুলনা শহরে ১–২ কার্যদিবসে ডেলিভারি {formatTaka(settings.deliveryInsideKhulna)} · সারাদেশে ২–৪ কার্যদিবসে {formatTaka(settings.deliveryOutsideKhulna)} (ক্যাশ অন ডেলিভারি)
               </span>
             </div>
           </div>
@@ -356,6 +386,7 @@ export function ProductDetailPage({
           onClick={() => setZoomOpen(false)}
         >
           <button
+            type="button"
             onClick={() => setZoomOpen(false)}
             aria-label="বন্ধ করুন"
             className="absolute top-4 right-4 w-11 h-11 rounded-full bg-slate-900 text-white inline-flex items-center justify-center border border-slate-700"

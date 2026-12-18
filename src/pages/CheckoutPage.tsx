@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Minus, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { AlertTriangle, Minus, Plus, ShieldCheck, Trash2, Truck } from 'lucide-react';
 import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { BD_DISTRICTS } from '../data/districts';
 import { useStore } from '../context/StoreContext';
@@ -8,9 +8,11 @@ import { PaymentMethod } from '../types/store';
 import {
   formatTaka,
   generateOrderNumber,
+  isConfiguredPaymentNumber,
   isValidBdPhone,
   normalizeBdPhone,
 } from '../utils/formatters';
+import { handleSpaNavClick } from '../utils/seo';
 import { SafeImage } from '../components/SafeImage';
 
 interface CheckoutPageProps {
@@ -50,7 +52,10 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
   }, [district, settings.deliveryInsideKhulna, settings.deliveryOutsideKhulna]);
 
   const grandTotal = cartSubtotal + deliveryCharge;
-  const showAdvanceOptions = settings.advanceDeliveryEnabled && district !== 'Khulna';
+  const hasBkash = isConfiguredPaymentNumber(settings.bkashNumber);
+  const hasNagad = isConfiguredPaymentNumber(settings.nagadNumber);
+  const showBkashOption = hasBkash;
+  const showNagadOption = hasNagad;
 
   const checkRecentDuplicate = (normalizedPhone: string): boolean => {
     try {
@@ -106,9 +111,13 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
       return;
     }
 
-    const chosenPayment: PaymentMethod = showAdvanceOptions ? paymentMethod : 'cod';
+    const isChosenWalletAvailable =
+      (paymentMethod === 'bkash_advance' && showBkashOption) ||
+      (paymentMethod === 'nagad_advance' && showNagadOption);
+    const chosenPayment: PaymentMethod = isChosenWalletAvailable ? paymentMethod : 'cod';
+
     if (chosenPayment !== 'cod' && trxId.trim().length < 4) {
-      setErrorMsg('অ্যাডভান্স ডেলিভারি চার্জ পাঠিয়ে থাকলে TrxID লিখুন।');
+      setErrorMsg('অ্যাডভান্স পেমেন্ট পাঠিয়ে থাকলে ট্রানজেকশন আইডি (TrxID) লিখুন।');
       return;
     }
 
@@ -139,7 +148,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
           const currentSales = Number(data.salesCount || 0);
           if (currentStock < item.qty) {
             setErrorMsg(
-              `দুঃখিত, "${item.product.nameBn}" বর্তমানে মাত্র ${currentStock}টি স্টকে আছে।`
+              `দুঃখিত, "${item.product.nameBn}" বর্তমানে মাত্র ${currentStock} টি স্টকে আছে।`
             );
             setSubmitting(false);
             return;
@@ -238,18 +247,19 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
         <p className="text-sm text-slate-400">
           অর্ডার করতে আগে আপনার পছন্দের বাইক পার্টস কার্টে যোগ করুন।
         </p>
-        <button
-          onClick={() => onNavigate('/shop')}
-          className="px-6 py-3 rounded-lg bg-[#D4AF37] text-[#070B14] font-bold text-sm"
+        <a
+          href="/shop"
+          onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
+          className="inline-block px-6 py-3 rounded-lg bg-[#D4AF37] text-[#070B14] font-bold text-sm"
         >
           সব পার্টস দেখুন
-        </button>
+        </a>
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <div className="border-b border-slate-800 pb-5">
         <h1 className="text-2xl sm:text-3xl font-bold text-white">
           ক্যাশ অন ডেলিভারি চেকআউট
@@ -266,7 +276,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
             e.preventDefault();
             submitOrder(false);
           }}
-          className="lg:col-span-7 bg-[#0C1322] border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5"
+          className="lg:col-span-7 bg-[#0C1322] border border-slate-800 rounded-xl p-4 sm:p-6 space-y-5"
         >
           <h2 className="text-lg font-bold text-white">ডেলিভারি তথ্য</h2>
 
@@ -287,7 +297,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
                   </p>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => submitOrder(true)}
@@ -343,12 +353,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
               </label>
               <select
                 value={district}
-                onChange={(e) => {
-                  setDistrict(e.target.value);
-                  if (e.target.value === 'Khulna') {
-                    setPaymentMethod('cod');
-                  }
-                }}
+                onChange={(e) => setDistrict(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-lg bg-[#070B14] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#D4AF37]"
               >
                 {BD_DISTRICTS.map((d) => (
@@ -409,7 +414,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
                 <input
                   type="radio"
                   name="paymentMethod"
-                  checked={paymentMethod === 'cod' || !showAdvanceOptions}
+                  checked={paymentMethod === 'cod' || (!showBkashOption && !showNagadOption)}
                   onChange={() => setPaymentMethod('cod')}
                   className="mt-1 accent-[#D4AF37]"
                 />
@@ -417,66 +422,81 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
                   <div className="font-semibold text-white">
                     সম্পূর্ণ ক্যাশ অন ডেলিভারি (Cash on Delivery)
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    প্রোডাক্ট হাতে পেয়ে ডেলিভারি ম্যানের কাছে মোট {formatTaka(grandTotal)} পরিশোধ করুন।
+                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                    প্রোডাক্ট হাতে পেয়ে ডেলিভারি ম্যানের কাছে মোট{' '}
+                    <span className="font-mono-num text-[#FDE68A]">{formatTaka(grandTotal)}</span>{' '}
+                    পরিশোধ করুন।
                   </p>
                 </div>
               </label>
 
-              {showAdvanceOptions && (
-                <>
-                  <label className="flex items-start gap-3 p-3.5 rounded-lg border border-slate-700 bg-[#070B14] cursor-pointer">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === 'bkash_advance'}
-                      onChange={() => setPaymentMethod('bkash_advance')}
-                      className="mt-1 accent-[#D4AF37]"
-                    />
-                    <div className="text-sm">
-                      <div className="font-semibold text-white">
-                        অ্যাডভান্স ডেলিভারি চার্জ — bKash ({formatTaka(deliveryCharge)})
-                      </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        bKash নম্বর: <span className="font-mono-num text-[#FDE68A]">{settings.bkashNumber}</span> · বাকি {formatTaka(cartSubtotal)} ডেলিভারির সময় দেবেন।
-                      </p>
+              {showBkashOption && (
+                <label className="flex items-start gap-3 p-3.5 rounded-lg border border-slate-700 bg-[#070B14] cursor-pointer">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentMethod === 'bkash_advance'}
+                    onChange={() => setPaymentMethod('bkash_advance')}
+                    className="mt-1 accent-[#D4AF37]"
+                  />
+                  <div className="text-sm">
+                    <div className="font-semibold text-white">
+                      অ্যাডভান্স ডেলিভারি চার্জ — bKash ({formatTaka(deliveryCharge)})
                     </div>
-                  </label>
+                    <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                      bKash নম্বর:{' '}
+                      <span className="font-mono-num text-[#FDE68A] font-semibold">
+                        {settings.bkashNumber}
+                      </span>{' '}
+                      · বাকি{' '}
+                      <span className="font-mono-num text-white">{formatTaka(cartSubtotal)}</span>{' '}
+                      ডেলিভারির সময় দেবেন।
+                    </p>
+                  </div>
+                </label>
+              )}
 
-                  <label className="flex items-start gap-3 p-3.5 rounded-lg border border-slate-700 bg-[#070B14] cursor-pointer">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === 'nagad_advance'}
-                      onChange={() => setPaymentMethod('nagad_advance')}
-                      className="mt-1 accent-[#D4AF37]"
-                    />
-                    <div className="text-sm">
-                      <div className="font-semibold text-white">
-                        অ্যাডভান্স ডেলিভারি চার্জ — Nagad ({formatTaka(deliveryCharge)})
-                      </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        Nagad নম্বর: <span className="font-mono-num text-[#FDE68A]">{settings.nagadNumber}</span> · বাকি {formatTaka(cartSubtotal)} ডেলিভারির সময় দেবেন।
-                      </p>
+              {showNagadOption && (
+                <label className="flex items-start gap-3 p-3.5 rounded-lg border border-slate-700 bg-[#070B14] cursor-pointer">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentMethod === 'nagad_advance'}
+                    onChange={() => setPaymentMethod('nagad_advance')}
+                    className="mt-1 accent-[#D4AF37]"
+                  />
+                  <div className="text-sm">
+                    <div className="font-semibold text-white">
+                      অ্যাডভান্স ডেলিভারি চার্জ — Nagad ({formatTaka(deliveryCharge)})
                     </div>
-                  </label>
+                    <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                      Nagad নম্বর:{' '}
+                      <span className="font-mono-num text-[#FDE68A] font-semibold">
+                        {settings.nagadNumber}
+                      </span>{' '}
+                      · বাকি{' '}
+                      <span className="font-mono-num text-white">{formatTaka(cartSubtotal)}</span>{' '}
+                      ডেলিভারির সময় দেবেন।
+                    </p>
+                  </div>
+                </label>
+              )}
 
-                  {paymentMethod !== 'cod' && (
-                    <div className="space-y-1.5 pl-2">
-                      <label className="block text-xs font-medium text-[#FDE68A]">
-                        bKash / Nagad ট্রানজেকশন আইডি (TrxID) <span className="text-rose-400">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={trxId}
-                        onChange={(e) => setTrxId(e.target.value)}
-                        placeholder="যেমন: 9K7A2X5M1Q"
-                        className="w-full h-11 px-3.5 rounded-lg bg-[#070B14] border border-[#D4AF37]/60 text-sm font-mono-num text-white focus:outline-none"
-                      />
-                    </div>
-                  )}
-                </>
+              {((paymentMethod === 'bkash_advance' && showBkashOption) ||
+                (paymentMethod === 'nagad_advance' && showNagadOption)) && (
+                <div className="space-y-1.5 pl-1 sm:pl-2">
+                  <label className="block text-xs font-medium text-[#FDE68A]">
+                    bKash / Nagad ট্রানজেকশন আইডি (TrxID) <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={trxId}
+                    onChange={(e) => setTrxId(e.target.value)}
+                    placeholder="যেমন: 9K7A2X5M1Q"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#070B14] border border-[#D4AF37]/60 text-sm font-mono-num text-white focus:outline-none"
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -493,8 +513,8 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
         </form>
 
         {/* Right: Order Summary */}
-        <aside className="lg:col-span-5 bg-[#0C1322] border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-bold text-white">অর্ডার সামারি ({cart.length}টি আইটেম)</h2>
+        <aside className="lg:col-span-5 bg-[#0C1322] border border-slate-800 rounded-xl p-4 sm:p-6 space-y-5 lg:sticky lg:top-24">
+          <h2 className="text-lg font-bold text-white">অর্ডার সামারি ({cart.length} টি আইটেম)</h2>
 
           <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
             {cart.map((item) => (
@@ -573,9 +593,18 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400 pt-1">
-            <ShieldCheck className="w-4 h-4 text-[#D4AF37] shrink-0" />
-            <span>সঠিক ও অরিজিনাল পার্টস গ্যারান্টি · ক্যাশ অন ডেলিভারি</span>
+          <div className="space-y-2 pt-1 text-xs text-slate-400">
+            <div className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-[#D4AF37] shrink-0" />
+              <span>
+                সম্ভাব্য ডেলিভারি:{' '}
+                {district === 'Khulna' ? 'খুলনায় ১–২ কার্যদিবস' : 'সারাদেশে ২–৪ কার্যদিবস'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#D4AF37] shrink-0" />
+              <span>সঠিক ও অরিজিনাল পার্টস গ্যারান্টি · ক্যাশ অন ডেলিভারি</span>
+            </div>
           </div>
         </aside>
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsappUrl, formatTaka } from '../utils/formatters';
+import { buildWhatsappUrl, formatPhoneDisplay, formatTaka, toTelHref } from '../utils/formatters';
 
 export function WholesalePage() {
   const { settings } = useStore();
@@ -56,7 +56,12 @@ export function WholesalePage() {
             </div>
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0 mt-1" />
-              <span>সরাসরি কল বা WhatsApp: <span className="font-mono-num text-white">{settings.whatsappNumber}</span></span>
+              <span>
+                সরাসরি কল বা WhatsApp:{' '}
+                <a href={toTelHref(settings.whatsappNumber)} className="font-mono-num text-white hover:underline">
+                  {formatPhoneDisplay(settings.whatsappNumber)}
+                </a>
+              </span>
             </div>
           </div>
         </div>

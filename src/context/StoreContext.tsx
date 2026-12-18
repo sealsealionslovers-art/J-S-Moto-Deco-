@@ -20,11 +20,11 @@ import {
 } from 'firebase/firestore';
 import { auth, BOOTSTRAPPED_ADMIN_EMAIL, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
 import {
+  BRAND_ASSETS,
   DEFAULT_BRANDS,
   DEFAULT_CATEGORIES,
   DEFAULT_STORE_SETTINGS,
   SAMPLE_PRODUCTS,
-  SAMPLE_REVIEWS,
 } from '../data/seedData';
 import { Brand, CartItem, Category, Product, Review, StoreSettings } from '../types/store';
 
@@ -63,12 +63,59 @@ const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
 const CART_STORAGE_KEY = 'jsmotodeco_cart_v1';
 
+function normalizeLegacyProductImages(p: Product): Product {
+  if (!Array.isArray(p.images)) return p;
+  const fixedImages = p.images.map((img) => {
+    if (img.includes('prod_digital_meter_1797563859230')) {
+      return p.slug === 'cnc-side-mirror' || p.categorySlug === 'mirror'
+        ? BRAND_ASSETS.cncMirror
+        : BRAND_ASSETS.digitalMeter;
+    }
+    if (img.includes('prod_brake_pad_1797564734821')) {
+      return BRAND_ASSETS.brakePad;
+    }
+    if (img.includes('prod_filter_spark_1797564734787')) {
+      return p.slug === 'iridium-spark-plug' || p.nameEn.toLowerCase().includes('spark')
+        ? BRAND_ASSETS.sparkPlug
+        : BRAND_ASSETS.airFilter;
+    }
+    if (img.includes('prod_sport_helmet_1797563854151')) {
+      return BRAND_ASSETS.helmet;
+    }
+    return img;
+  });
+  return { ...p, images: fixedImages };
+}
+
+function sanitizeLoadedSettings(raw: Partial<StoreSettings>): StoreSettings {
+  const merged: StoreSettings = {
+    ...DEFAULT_STORE_SETTINGS,
+    ...raw,
+  };
+  if (merged.shopAddressBn.includes('অ্যাডমিন')) {
+    merged.shopAddressBn = DEFAULT_STORE_SETTINGS.shopAddressBn;
+  }
+  if (merged.openingHoursBn.includes('অ্যাডমিন')) {
+    merged.openingHoursBn = DEFAULT_STORE_SETTINGS.openingHoursBn;
+  }
+  if (merged.bkashNumber.includes('অ্যাডমিন')) {
+    merged.bkashNumber = '';
+  }
+  if (merged.nagadNumber.includes('অ্যাডমিন')) {
+    merged.nagadNumber = '';
+  }
+  if (!merged.contactEmail || !merged.contactEmail.trim()) {
+    merged.contactEmail = DEFAULT_STORE_SETTINGS.contactEmail;
+  }
+  return merged;
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [brands, setBrands] = useState<Brand[]>(DEFAULT_BRANDS);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
-  const [reviews, setReviews] = useState<Review[]>(SAMPLE_REVIEWS);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [isCatalogSeeded, setIsCatalogSeeded] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -138,10 +185,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ]);
 
       if (!prodSnap.empty) {
-        const loadedProds: Product[] = prodSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<Product, 'id'>),
-        }));
+        const loadedProds: Product[] = prodSnap.docs.map((d) =>
+          normalizeLegacyProductImages({
+            id: d.id,
+            ...(d.data() as Omit<Product, 'id'>),
+          })
+        );
         setProducts(loadedProds);
         setIsCatalogSeeded(true);
       } else {
@@ -166,15 +215,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (settingsSnap.exists()) {
-        setSettings(settingsSnap.data() as StoreSettings);
+        setSettings(sanitizeLoadedSettings(settingsSnap.data() as Partial<StoreSettings>));
       } else {
         setSettings(DEFAULT_STORE_SETTINGS);
       }
 
       if (!revSnap.empty) {
-        setReviews(revSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Review, 'id'>) })));
+        setReviews(
+          revSnap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<Review, 'id'>) }))
+            .filter((r) => !r.isSample)
+        );
       } else {
-        setReviews(SAMPLE_REVIEWS);
+        setReviews([]);
       }
     } catch (err) {
       console.error('Store data load error:', err);
@@ -187,7 +240,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     refreshStoreData();
   }, [refreshStoreData]);
 
-  // Inject optional GA4 / Facebook Pixel from Admin settings
+  // Inject optional GA4 from Admin settings
   useEffect(() => {
     if (settings.gaMeasurementId && /^G-[A-Z0-9]+$/i.test(settings.gaMeasurementId.trim())) {
       const id = settings.gaMeasurementId.trim();
@@ -226,15 +279,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const { id, ...rest } = prod;
         batch.set(doc(db, 'products', id), { ...rest, createdAt: now, updatedAt: now });
       }
-      for (const rev of SAMPLE_REVIEWS) {
-        const { id, ...rest } = rev;
-        batch.set(doc(db, 'reviews', id), { ...rest, createdAt: now });
-      }
       batch.set(doc(db, 'settings', 'storefront'), { ...DEFAULT_STORE_SETTINGS, updatedAt: now });
 
       await batch.commit();
       await refreshStoreData();
-      showToast('১২টি নমুনা প্রোডাক্ট, ক্যাটাগরি ও সেটিংস ডেটাবেসে সেভ হয়েছে!');
+      showToast('১২টি প্রোডাক্ট, ক্যাটাগরি ও সেটিংস ডেটাবেসে সেভ হয়েছে!');
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'products');
     }
@@ -251,7 +300,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       await batch.commit();
       await refreshStoreData();
-      showToast(`${samples.length}টি নমুনা প্রোডাক্ট ডিলিট করা হয়েছে।`);
+      showToast(`${samples.length}টি স্টার্টার প্রোডাক্ট ডিলিট করা হয়েছে।`);
       return samples.length;
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, 'products');

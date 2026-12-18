@@ -14,19 +14,23 @@ import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
-import { buildWhatsappUrl, formatTaka } from '../utils/formatters';
+import { buildWhatsappUrl, formatPhoneDisplay, formatTaka } from '../utils/formatters';
+import { handleSpaNavClick } from '../utils/seo';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
 export function HomePage({ onNavigate }: HomePageProps) {
-  const { products, categories, brands, settings, reviews, isCatalogSeeded } = useStore();
+  const { products, categories, brands, settings, reviews } = useStore();
   const [activeHomeCategory, setActiveHomeCategory] = useState<string>('all');
 
   const activeCategories = useMemo(
-    () => categories.filter((c) => c.active),
-    [categories]
+    () =>
+      categories.filter(
+        (c) => c.active && products.some((p) => p.categorySlug === c.slug)
+      ),
+    [categories, products]
   );
 
   const activeBrands = useMemo(
@@ -41,17 +45,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
     return products.filter((p) => p.categorySlug === activeHomeCategory);
   }, [products, activeHomeCategory]);
 
+  const realReviews = useMemo(
+    () => reviews.filter((r) => !r.isSample),
+    [reviews]
+  );
+
+  const displayPhone = formatPhoneDisplay(settings.phoneNumber);
+
   return (
-    <div className="space-y-14 pb-16">
+    <div className="space-y-12 sm:space-y-14 pb-16">
       {/* 1. Storefront Hero with Official Logo & Sport Bike Visual */}
       <section className="relative bg-[#070B14] border-b border-slate-800/80 overflow-hidden">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            <div className="flex items-center gap-4">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-5 sm:space-y-6">
+            <div className="flex items-center gap-3.5 sm:gap-4">
               <SafeImage
                 src={BRAND_ASSETS.logo}
                 alt="JS Moto Deco Official Logo"
-                className="w-20 h-20 rounded-full object-contain p-1 bg-white border-2 border-[#D4AF37] shrink-0 shadow-lg"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-contain p-1 bg-white border-2 border-[#D4AF37] shrink-0 shadow-lg"
               />
               <div>
                 <div className="text-xs font-semibold text-[#D4AF37]">
@@ -63,22 +74,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </div>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-white leading-[1.2] text-balance">
+            <h1 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold text-white leading-[1.2] text-balance">
               {settings.heroBannerTitleBn}
             </h1>
 
-            <p className="text-base text-slate-300 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
               {settings.heroBannerSubtitleBn}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                onClick={() => onNavigate('/shop')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 min-h-[46px] rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors cursor-pointer"
+              <a
+                href="/shop"
+                onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3.5 min-h-[46px] rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors"
               >
                 <span>সব পার্টস দেখুন</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
 
               <a
                 href={buildWhatsappUrl(
@@ -87,60 +99,47 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3.5 min-h-[46px] rounded-lg bg-[#0F172A] hover:bg-[#1E293B] border border-slate-700 text-slate-100 font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 min-h-[46px] rounded-lg bg-[#0F172A] hover:bg-[#1E293B] border border-slate-700 text-slate-100 font-semibold text-sm transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-[#22C55E]" />
-                <span>WhatsApp-এ অর্ডার ({settings.phoneNumber})</span>
+                <MessageCircle className="w-4 h-4 text-[#22C55E] shrink-0" />
+                <span>WhatsApp অর্ডার ({displayPhone})</span>
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 pt-1">
-              <span>খুলনায় ডেলিভারি {formatTaka(settings.deliveryInsideKhulna)}</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 pt-1">
+              <span>খুলনায় ১–২ কার্যদিবস ({formatTaka(settings.deliveryInsideKhulna)})</span>
               <span aria-hidden="true">·</span>
-              <span>সারাদেশে {formatTaka(settings.deliveryOutsideKhulna)}</span>
+              <span>সারাদেশে ২–৪ কার্যদিবস ({formatTaka(settings.deliveryOutsideKhulna)})</span>
               <span aria-hidden="true">·</span>
               <span>৬৪ জেলায় ক্যাশ অন ডেলিভারি</span>
             </div>
           </div>
 
-          <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border border-slate-800 min-h-[280px] lg:min-h-[400px]">
+          <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border border-slate-800 min-h-[250px] sm:min-h-[320px] lg:min-h-[400px]">
             <SafeImage
               src={BRAND_ASSETS.hero}
               alt="JS Moto Deco Sport Motorcycle & Spare Parts"
-              className="w-full h-full lg:h-full object-cover"
+              className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/85 via-[#070B14]/20 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 text-xs text-slate-200">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/90 via-[#070B14]/20 to-transparent" />
+            <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
               <span>অরিজিনাল পার্টস · CNC অ্যাক্সেসরিজ · হেলমেট ও গিয়ার</span>
-              <button
-                onClick={() => onNavigate('/wholesale')}
+              <a
+                href="/wholesale"
+                onClick={(e) => handleSpaNavClick(e, '/wholesale', onNavigate)}
                 className="text-[#FDE68A] font-semibold hover:underline whitespace-nowrap shrink-0"
               >
                 পাইকারি অফার দেখুন →
-              </button>
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-14">
-        {!isCatalogSeeded && (
-          <div className="bg-[#101829] border border-[#D4AF37]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-            <p className="text-slate-200">
-              দোকানের ১২টি নমুনা প্রোডাক্ট প্রিভিউ চলছে। অ্যাডমিন প্যানেলে লগইন করে ১ ক্লিকে ডেটাবেসে সেভ করুন — এরপর যেকোনো প্রোডাক্ট Add/Delete করতে পারবেন।
-            </p>
-            <button
-              onClick={() => onNavigate('/admin')}
-              className="px-4 py-2 rounded-lg bg-[#D4AF37] text-[#070B14] font-semibold text-xs whitespace-nowrap shrink-0 self-start sm:self-auto"
-            >
-              অ্যাডমিন প্যানেল খুলুন
-            </button>
-          </div>
-        )}
-
-        {/* 2. Browse by Motorcycle Brand (RJ AutoPartX Style Brand Grid + Bike Finder) */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-12 sm:space-y-14">
+        {/* 2. Browse by Motorcycle Brand + Bike Finder */}
         <section className="space-y-4">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
                 বাইক ব্র্যান্ড অনুযায়ী পার্টস খুঁজুন
@@ -149,48 +148,57 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 আপনার মোটরসাইকেল ব্র্যান্ডে ক্লিক করুন
               </p>
             </div>
-            <button
-              onClick={() => onNavigate('/brands')}
+            <a
+              href="/brands"
+              onClick={(e) => handleSpaNavClick(e, '/brands', onNavigate)}
               className="text-sm font-medium text-[#FDE68A] hover:underline whitespace-nowrap"
             >
               সব ব্র্যান্ড ও মডেল →
-            </button>
+            </a>
           </div>
 
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5">
-            {activeBrands.map((b) => (
-              <button
-                key={b.slug}
-                onClick={() => onNavigate(`/shop?brand=${b.slug}`)}
-                className="h-12 px-3 rounded-lg bg-[#0D1424] border border-slate-800 hover:border-[#D4AF37]/60 text-center font-display text-xs sm:text-sm font-semibold text-slate-100 hover:text-[#FDE68A] transition-colors cursor-pointer truncate"
-              >
-                {b.name}
-              </button>
-            ))}
+            {activeBrands.map((b) => {
+              const brandUrl = `/shop?brand=${b.slug}`;
+              return (
+                <a
+                  key={b.slug}
+                  href={brandUrl}
+                  onClick={(e) => handleSpaNavClick(e, brandUrl, onNavigate)}
+                  className="h-12 px-2.5 rounded-lg bg-[#0D1424] border border-slate-800 hover:border-[#D4AF37]/60 flex items-center justify-center text-center font-display text-xs sm:text-sm font-semibold text-slate-100 hover:text-[#FDE68A] transition-colors truncate"
+                >
+                  {b.name}
+                </a>
+              );
+            })}
           </div>
 
           <BikeFinder onNavigate={onNavigate} />
         </section>
 
-        {/* 3. Interactive Category Tabs + All Product Photos Grid (RJ AutoPartX Style) */}
+        {/* 3. Interactive Category Tabs + Product Grid */}
         <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-white">পার্টস ও অ্যাক্সেসরিজ কালেকশন</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">
+                পার্টস ও অ্যাক্সেসরিজ কালেকশন
+              </h2>
               <p className="text-sm text-slate-400">
                 ক্যাটাগরি বেছে সরাসরি অর্ডার করুন বা কার্টে যোগ করুন
               </p>
             </div>
-            <button
-              onClick={() => onNavigate('/shop')}
+            <a
+              href="/shop"
+              onClick={(e) => handleSpaNavClick(e, '/shop', onNavigate)}
               className="text-sm font-medium text-[#FDE68A] hover:underline whitespace-nowrap"
             >
-              সব প্রোডাক্ট ({products.length}) →
-            </button>
+              ফিল্টার ও সার্চ সহ দেখুন →
+            </a>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             <button
+              type="button"
               onClick={() => setActiveHomeCategory('all')}
               className={`px-4 py-2 min-h-[40px] rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeHomeCategory === 'all'
@@ -198,11 +206,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   : 'bg-[#0C1322] border border-slate-800 text-slate-300 hover:text-white'
               }`}
             >
-              সব জনপ্রিয় ({products.length})
+              সব প্রোডাক্ট ({products.length})
             </button>
             {activeCategories.map((cat) => (
               <button
                 key={cat.slug}
+                type="button"
                 onClick={() => setActiveHomeCategory(cat.slug)}
                 className={`px-4 py-2 min-h-[40px] rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeHomeCategory === cat.slug
@@ -218,9 +227,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
           {showcasedProducts.length === 0 ? (
             <div className="bg-[#0C1322] border border-slate-800 rounded-xl p-10 text-center space-y-3">
               <p className="text-sm text-slate-300">
-                এই ক্যাটাগরিতে এখনো প্রোডাক্ট যোগ করা হয়নি।
+                এই ক্যাটাগরিতে বর্তমানে কোনো প্রোডাক্ট নেই।
               </p>
               <button
+                type="button"
                 onClick={() => setActiveHomeCategory('all')}
                 className="px-4 py-2 rounded-lg bg-[#D4AF37] text-[#070B14] font-semibold text-xs"
               >
@@ -249,21 +259,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <p className="text-sm text-slate-300 leading-relaxed">
                 সারা বাংলাদেশের বাইক পার্টস দোকান ও সার্ভিস সেন্টারে আমরা বিশেষ পাইকারি রেটে মাল সরবরাহ করি। সর্বনিম্ন অর্ডার{' '}
                 <span className="font-mono-num text-[#FDE68A] font-semibold">
-                  {settings.wholesaleMinQty}টি
+                  {settings.wholesaleMinQty} টি
                 </span>{' '}
                 পণ্য অথবা{' '}
                 <span className="font-mono-num text-[#FDE68A] font-semibold">
                   {formatTaka(settings.wholesaleMinAmount)}
-                </span>।
+                </span>
+                ।
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <button
-                onClick={() => onNavigate('/wholesale')}
-                className="px-5 py-3 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors cursor-pointer"
+              <a
+                href="/wholesale"
+                onClick={(e) => handleSpaNavClick(e, '/wholesale', onNavigate)}
+                className="px-5 py-3 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#070B14] font-bold text-sm transition-colors"
               >
                 পাইকারি তথ্য ও ফর্ম
-              </button>
+              </a>
               <a
                 href={buildWhatsappUrl(
                   settings.whatsappNumber,
@@ -304,63 +316,78 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <CheckCircle2 className="w-6 h-6 text-[#D4AF37]" />
               <h3 className="text-base font-semibold text-white">দ্রুত ডেলিভারি ও সাপোর্ট</h3>
               <p className="text-sm text-slate-400">
-                খুলনায় ২৪ ঘণ্টায় এবং সারাদেশে ২–৩ কার্যদিবসে নিরাপদ কুরিয়ার ডেলিভারি।
+                খুলনায় ১–২ কার্যদিবসে ({formatTaka(settings.deliveryInsideKhulna)}) এবং সারাদেশে ২–৪ কার্যদিবসে ({formatTaka(settings.deliveryOutsideKhulna)}) কুরিয়ার ডেলিভারি।
               </p>
             </div>
           </div>
         </section>
 
-        {/* 5. Customer Reviews & Facebook Community */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-white">ক্রেতাদের মতামত</h2>
+        {/* 5. Real Customer Reviews (when present) & Facebook Community */}
+        {realReviews.length > 0 ? (
+          <section className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-white">ক্রেতাদের মতামত</h2>
+                <p className="text-sm text-slate-400">
+                  সারা দেশের বাইকার ও মেকানিকদের অভিজ্ঞতা
+                </p>
+              </div>
+              <a
+                href={settings.facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1877F2]/15 border border-[#1877F2]/40 text-slate-100 hover:bg-[#1877F2]/25 text-sm font-medium transition-colors self-start"
+              >
+                <Facebook className="w-4 h-4 text-[#60A5FA]" />
+                <span>আমাদের Facebook পেজ দেখুন</span>
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {realReviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  className="bg-[#0D1424] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-0.5 text-[#D4AF37]">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-4 h-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-slate-200 leading-relaxed">
+                      “{rev.commentBn}”
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-slate-800/80">
+                    <div className="text-sm font-semibold text-white">{rev.authorName}</div>
+                    <div className="text-xs text-slate-400">{rev.bikeModel}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className="bg-[#0C1322] border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-lg sm:text-xl font-bold text-white">
+                নতুন পার্টস ও অফারের আপডেট পেতে যুক্ত থাকুন
+              </h2>
               <p className="text-sm text-slate-400">
-                সারা দেশের বাইকার ও মেকানিকদের অভিজ্ঞতা
+                প্রতিদিনের নতুন স্টক, আনবক্সিং ও কাস্টমার রিভিউ দেখতে আমাদের অফিশিয়াল Facebook পেজ ফলো করুন।
               </p>
             </div>
             <a
               href={settings.facebookUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1877F2]/15 border border-[#1877F2]/40 text-slate-100 hover:bg-[#1877F2]/25 text-sm font-medium transition-colors self-start"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1877F2]/20 border border-[#1877F2]/50 text-white hover:bg-[#1877F2]/30 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
               <Facebook className="w-4 h-4 text-[#60A5FA]" />
-              <span>আমাদের Facebook পেজ দেখুন</span>
+              <span>Facebook পেজ ভিজিট করুন</span>
             </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {reviews.map((rev) => (
-              <div
-                key={rev.id}
-                className="bg-[#0D1424] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-0.5 text-[#D4AF37]">
-                      {Array.from({ length: rev.rating }).map((_, idx) => (
-                        <Star key={idx} className="w-4 h-4 fill-current" />
-                      ))}
-                    </div>
-                    {rev.isSample && (
-                      <span className="text-[11px] text-slate-500">
-                        নমুনা রিভিউ (Sample)
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-slate-200 leading-relaxed">
-                    “{rev.commentBn}”
-                  </p>
-                </div>
-                <div className="pt-3 border-t border-slate-800/80">
-                  <div className="text-sm font-semibold text-white">{rev.authorName}</div>
-                  <div className="text-xs text-slate-400">{rev.bikeModel}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );
